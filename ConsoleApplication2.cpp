@@ -54,6 +54,7 @@ void getCodes(Node* n, string code, string codes[]) {
     getCodes(n->left, code + "0", codes);
     getCodes(n->right, code + "1", codes);
 }
+
 void freeTree(Node* n) {
     if (n == NULL) return;
     freeTree(n->left);
