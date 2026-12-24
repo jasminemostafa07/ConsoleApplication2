@@ -62,5 +62,56 @@ void freeTree(Node* n) {
     delete n;
 }
     
-    
+   void compressfile(string name) {
+       ifstream in(name.c_str(), ios::binary);
+       if (!in) { cout << "cannot open file\n"; return; }
+
+
+       string text;
+       long long freq[256] ={0};
+       char c ;
+       while (in.get(c)){
+            text += c;
+           freq[(unsigned char)c]++;
+       }
+
+
+       string code [256];
+       node* root = buildTree(freq);
+       getCodes(root,"", codes);
+       if(root != NULL && root->left == NULL) codes[root->ch]= "0";
+       freeTree(root);
+
+
+       ofstream cod((name + ".cod").c_str());
+       for(int i = 0; i < 256; i++)
+           if (freq[i] > 0) {
+           cod << i << "" << freq[i] <<""<< codes[i] << "\n";
+           cout << "byte" << i << " freq " << freq[i] << " code " << codes[i] << "\n";
+           }
+
+
+       ofstream out ((name + ".com").c_str(), ios ::binary);
+       int byte = 0, count = 0;
+       for (size_t i = 0;  i < text.size(); i++) {
+           string code = codes[(unsigned char)text[i]];
+           for (size_t j = 0; j < code.size(); j++) {
+           byte = byte * 2 +(code[j] - "0");
+               count++;
+               if(count == 8) {
+              out.put((char)byte);
+              byte = 0;
+              count = 0;
+               }
+           }
+       }
+     if (count > 0) out.put((char)(byte << (8 - count)));
+       
+       count << "compression done\n";
+   }
+
+
+            
+       
+           
 
