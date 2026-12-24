@@ -76,8 +76,8 @@ void freeTree(Node* n) {
        }
 
 
-       string code [256];
-       node* root = buildTree(freq);
+       string codes [256];
+       Node* root = buildTree(freq);
        getCodes(root,"", codes);
        if(root != NULL && root->left == NULL) codes[root->ch]= "0";
        freeTree(root);
@@ -96,7 +96,7 @@ void freeTree(Node* n) {
        for (size_t i = 0;  i < text.size(); i++) {
            string code = codes[(unsigned char)text[i]];
            for (size_t j = 0; j < code.size(); j++) {
-           byte = byte * 2 +(code[j] - "0");
+           byte = byte * 2 +(code[j] - '0');
                count++;
                if(count == 8) {
               out.put((char)byte);
@@ -107,7 +107,7 @@ void freeTree(Node* n) {
        }
      if (count > 0) out.put((char)(byte << (8 - count)));
        
-       count << "compression done\n";
+       cout << "Compression done\n";
    }
 
 void decompressFile(string name) {
@@ -134,7 +134,7 @@ if (ch < 0 || ch > 255 || f <= 0) { cout << "Bad .cod file\n"; return; }
     long long written = 0;
     char c;
     while (written < total && in.get(c)) {
-for (int i = 7; i >= 0 && writtem < total; i--) {
+for (int i = 7; i >= 0 && written < total; i--) {
 if (cur->left != NULL)
     cur = (((unsigned char)c >> i) & 1) ? cur->right : cur->left;
     if (cur->left == NULL) {
@@ -155,8 +155,9 @@ int main(int argc, char* argv[]){
     string option, name;
 
     if (argc == 3) {
-option = argv[1];
+        option = argv[1];
         name = argv[2];
+    }
         else {
 cout << "Enter c (compress) or d (decompress); ";
         cin >> option;
@@ -165,7 +166,7 @@ cout << "Enter c (compress) or d (decompress); ";
         getline(cin, name);
 
     }
-    if (option == "c") compressFile(name);
+    if (option == "c") compressfile(name);
     else if (option == "d") decompressFile(name);
     else cout << "Unknown option\n";
     return 0;
