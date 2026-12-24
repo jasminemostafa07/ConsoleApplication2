@@ -158,15 +158,15 @@ int main(int argc, char* argv[]){
 option = argv[1];
         name = argv[2];
         else {
-cout << "Enter -c (compress) or -d (decompress); ";
+cout << "Enter c (compress) or d (decompress); ";
         cin >> option;
         cout << "Enter file name: ";
         cin.ignore();
         getline(cin, name);
 
     }
-    if (option == "-c") compressFile(name);
-    else if (option == "-d") decompressFile(name);
+    if (option == "c") compressFile(name);
+    else if (option == "d") decompressFile(name);
     else cout << "Unknown option\n";
     return 0;
 }
