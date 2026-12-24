@@ -62,5 +62,113 @@ void freeTree(Node* n) {
     delete n;
 }
     
-    
+   void compressfile(string name) {
+       ifstream in(name.c_str(), ios::binary);
+       if (!in) { cout << "cannot open file\n"; return; }
+
+
+       string text;
+       long long freq[256] ={0};
+       char c ;
+       while (in.get(c)){
+            text += c;
+           freq[(unsigned char)c]++;
+       }
+
+
+       string code [256];
+       node* root = buildTree(freq);
+       getCodes(root,"", codes);
+       if(root != NULL && root->left == NULL) codes[root->ch]= "0";
+       freeTree(root);
+
+
+       ofstream cod((name + ".cod").c_str());
+       for(int i = 0; i < 256; i++)
+           if (freq[i] > 0) {
+           cod << i << "" << freq[i] <<""<< codes[i] << "\n";
+           cout << "byte" << i << " freq " << freq[i] << " code " << codes[i] << "\n";
+           }
+
+
+       ofstream out ((name + ".com").c_str(), ios ::binary);
+       int byte = 0, count = 0;
+       for (size_t i = 0;  i < text.size(); i++) {
+           string code = codes[(unsigned char)text[i]];
+           for (size_t j = 0; j < code.size(); j++) {
+           byte = byte * 2 +(code[j] - "0");
+               count++;
+               if(count == 8) {
+              out.put((char)byte);
+              byte = 0;
+              count = 0;
+               }
+           }
+       }
+     if (count > 0) out.put((char)(byte << (8 - count)));
+       
+       count << "compression done\n";
+   }
+
+void decompressFile(string name) {
+    if (name.size() > 4 && name.substr(name.size() - 4) == ".com")
+        name = name.substr(0, name.size() - 4);
+
+    ifstream cod((name + ".cod").c_str());
+    ifstream in((name + ".com").c_str(), ios::binary);
+    if (!cod || !in) { cout << "cannot open .com or .cod file\n"; return;}
+
+    long long freq[256] = { 0 }, total = 0, f;
+    int ch;
+    string code;
+    while(cod >> ch >> f >> code) {
+if (ch < 0 || ch > 255 || f <= 0) { cout << "Bad .cod file\n"; return; }
+        freq[ch] = f;
+        total += f;
+
+    }
+    Node* root = buildTree(freq);
+
+    ofstream out(name.c_str(), ios::binary);
+    Node* cur = root;
+    long long written = 0;
+    char c;
+    while (written < total && in.get(c)) {
+for (int i = 7; i >= 0 && writtem < total; i--) {
+if (cur->left != NULL)
+    cur = (((unsigned char)c >> i) & 1) ? cur->right : cur->left;
+    if (cur->left == NULL) {
+out.put((char)cur->ch);
+        written++;
+        cur = root;
+            
+    }     
+}
+    }
+    freeTree(root);
+
+    if(written == total) cout << "Decompression done\n";
+    else cout << "The .com file is incomplete\n";
+}
+
+int main(int argc, char* argv[]){
+    string option, name;
+
+    if (argc == 3) {
+option = argv[1];
+        name = argv[2];
+        else {
+cout << "Enter c (compress) or d (decompress); ";
+        cin >> option;
+        cout << "Enter file name: ";
+        cin.ignore();
+        getline(cin, name);
+
+    }
+    if (option == "c") compressFile(name);
+    else if (option == "d") decompressFile(name);
+    else cout << "Unknown option\n";
+    return 0;
+}
+           
 
